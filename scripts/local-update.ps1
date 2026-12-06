@@ -52,7 +52,7 @@ if ($LASTEXITCODE -ne 0) {
 # ---- verify the live site answers (Pages may take a minute to rebuild)
 try {
   Start-Sleep -Seconds 60
-  $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 'http://a.moneyflow.tw/data/journal.json'
+  $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 'https://a.moneyflow.tw/data/journal.json'
   $status.live_http = $r.StatusCode
 } catch { $status.problems += "live site check failed: $_" }
 
