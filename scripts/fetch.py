@@ -16,6 +16,9 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import western as wa  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "watch.json"
 UA = {"User-Agent": "Mozilla/5.0 (global-asset-watch)"}
@@ -60,6 +63,9 @@ ASSETS = [
     ("JPY=X", "yahoo", "美元／日圓", "匯率", "price", "fx"),
     ("CNY=X", "yahoo", "美元／人民幣", "匯率", "price", "fx"),
     ("TWD=X", "yahoo", "美元／新台幣", "匯率", "price", "fx"),
+    ("KRW=X", "yahoo", "美元／韓元", "匯率", "price", "fx"),
+    ("INR=X", "yahoo", "美元／印度盧比", "匯率", "price", "fx"),
+    ("HKD=X", "yahoo", "美元／港幣", "匯率", "price", "fx"),
     # 商品
     ("CL=F", "yahoo", "WTI 原油", "商品", "price", "risk"),
     ("HG=F", "yahoo", "銅", "商品", "price", "risk"),
@@ -394,6 +400,87 @@ def main():
             status = "hard"
         signals.append({"label": label, "lead": a, "follow": b, "status": status, **pa, **rb})
 
+    # ================= Western analytics on the same data =================
+    irx = series.get("^IRX") or [None] * n
+    rf_w = [(v / 100) / 52 if v is not None else None for v in irx]
+    kind_of = {m["id"]: m["kind"] for m in meta}
+    for m in meta:
+        sym = m["id"]
+        t = wa.tech(series[sym], m["kind"])
+        rs = wa.risk_stats(series[sym], rf_w, 3) if m["kind"] == "price" else None
+        rs10 = wa.risk_stats(series[sym], rf_w, 10) if m["kind"] == "price" else None
+        g = metrics[sym]["hex"]
+        east = None if g is None else 100.0 * bin(g).count("1") / 6
+        west = t["score"]
+        metrics[sym]["w"] = {
+            "rsi": rnd(t["rsi"], 3), "macd_up": t["macd_up"], "pctb": rnd(t["pctb"], 3),
+            "mom": rnd(t["mom121"]), "score": rnd(west, 3), "east": rnd(east, 3),
+            "dd": rnd(wa.drawdown_now(series[sym])) if m["kind"] == "price" else None,
+            "r3": {k: rnd(v) for k, v in rs.items()} if rs else None,
+            "r10": {k: rnd(v) for k, v in rs10.items()} if rs10 else None,
+        }
+
+    # breadth / regime (West)
+    risk_ids = [m["id"] for m in meta if m["role"] == "risk"]
+    rsis = [metrics[s]["w"]["rsi"] for s in risk_ids if metrics[s]["w"]["rsi"] is not None]
+    moms = [metrics[s]["w"]["mom"] for s in risk_ids if metrics[s]["w"]["mom"] is not None]
+    br = yang_share[-1]
+    rk, sf = risk_t[-1], safe_t[-1]
+    regime = "Risk-on 風險偏好" if br >= 60 and rk > sf else "Risk-off 風險趨避" if br <= 40 and sf > rk else "Transition 過渡"
+
+    # correlation (52w weekly returns) and rolling average correlation of risk assets
+    core = ["^GSPC", "^NDX", "^STOXX", "^N225", "^TWII", "000001.SS", "EEM", "TLT", "HYG",
+            "DX-Y.NYB", "GC=F", "CL=F", "HG=F", "BTC-USD", "^TNX", "^VIX"]
+    core = [c for c in core if c in series]
+    rr = {c: wa.returns_of(series, c, kind_of[c]) for c in set(core) | set(risk_ids)}
+    cmat = [[rnd(wa.corr(rr[a][-52:], rr[b][-52:]), 3) for b in core] for a in core]
+    eq = [c for c in risk_ids if c in rr]
+    avgcorr = [None] * n
+    for i in range(104, n, 2):
+        cs = []
+        for x in range(len(eq)):
+            for y in range(x + 1, len(eq)):
+                c = wa.corr(rr[eq[x]][i - 25:i + 1], rr[eq[y]][i - 25:i + 1])
+                if c is not None:
+                    cs.append(c)
+        if len(cs) > 20:
+            avgcorr[i] = rnd(sum(cs) / len(cs), 3)
+            if i + 1 < n:
+                avgcorr[i + 1] = avgcorr[i]
+
+    # risk parity (inverse 52w volatility) on a multi-asset core basket
+    rp_basket = [c for c in ["^GSPC", "^STOXX", "EEM", "TLT", "LQD", "HYG", "GC=F", "DBC", "VNQ"] if c in series]
+    inv = {}
+    for c in rp_basket:
+        v = [x for x in wa.rets(series[c])[-52:] if x is not None]
+        m_ = sum(v) / len(v)
+        sd = math.sqrt(sum((x - m_) ** 2 for x in v) / (len(v) - 1)) * math.sqrt(52)
+        inv[c] = (1 / sd, sd)
+    tot = sum(a for a, _ in inv.values())
+    risk_parity = [{"id": c, "w": rnd(inv[c][0] / tot), "vol": rnd(inv[c][1])} for c in rp_basket]
+
+    # Antonacci Global Equities Momentum (12-month): US vs international vs T-bills -> bonds
+    def r12(c):
+        xs = series.get(c)
+        return xs[-1] / xs[-53] - 1 if xs and xs[-1] and xs[-53] else None
+    tbill = sum(v for v in rf_w[-52:] if v is not None)
+    us, intl = r12("^GSPC"), r12("EEM")
+    pick = ("^GSPC" if us >= intl else "EEM") if max(us, intl) > tbill else "LQD"
+    gem = {"us": rnd(us), "intl": rnd(intl), "tbill": rnd(tbill), "pick": pick}
+
+    clock_ret = {k: {p: {kk: rnd(vv) for kk, vv in d.items()} for p, d in v.items()}
+                 for k, v in wa.clock_returns(series, meta, clock).items()}
+    fx_attr = wa.fx_attribution(series, grid, today.year)
+    for row in fx_attr:
+        for k in ("ytd", "y1"):
+            if k in row:
+                row[k] = {kk: (rnd(vv) if isinstance(vv, float) else vv) for kk, vv in row[k].items()}
+
+    west = {"regime": regime, "breadth": br, "avg_rsi": rnd(sum(rsis) / len(rsis), 3) if rsis else None,
+            "mom_pos": rnd(100 * sum(1 for v in moms if v > 0) / len(moms), 3) if moms else None,
+            "corr_ids": core, "corr": cmat, "avg_corr": avgcorr, "risk_parity": risk_parity,
+            "gem": gem, "clock_ret": clock_ret, "fx_attr": fx_attr}
+
     data = {
         "updated": datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"),
         "weeks": [w.isoformat() for w in grid],
@@ -407,11 +494,35 @@ def main():
         "balance": {"yang_share": yang_share, "risk_temp": risk_t, "safe_temp": safe_t},
         "cycle": {"growth": growth, "inflation": infl, "phase": clock},
         "signals": signals,
+        "west": west,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_journal(data)
     print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB), {len(meta)} assets, failed={failed}")
     return 1 if len(failed) > len(ASSETS) // 4 else 0
+
+
+def write_journal(d):
+    """Daily observation log (one entry per data date) -> data/journal.json."""
+    path = OUT.parent / "journal.json"
+    try:
+        log = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        log = []
+    last = next(a["last_date"] for a in d["assets"] if a["id"] == "^GSPC")
+    mh = next(x for x in reversed(d["market_hex"]) if x is not None)
+    cyc = next(x for x in reversed(d["cycle"]["phase"]) if x is not None)
+    b = d["balance"]
+    entry = {"date": last, "updated": d["updated"], "hex": mh, "season": cyc,
+             "yang": b["yang_share"][-1], "risk_t": b["risk_temp"][-1], "safe_t": b["safe_temp"][-1],
+             "regime": d["west"]["regime"], "avg_rsi": d["west"]["avg_rsi"], "gem": d["west"]["gem"]["pick"],
+             "signals": [s["status"] for s in d["signals"]],
+             "hot": sorted(((m["temp"], k) for k, m in d["metrics"].items() if m["temp"] is not None), reverse=True)[:3],
+             "cold": sorted((m["temp"], k) for k, m in d["metrics"].items() if m["temp"] is not None)[:3]}
+    log = [e for e in log if e["date"] != last] + [entry]
+    log.sort(key=lambda e: e["date"])
+    path.write_text(json.dumps(log[-400:], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 if __name__ == "__main__":

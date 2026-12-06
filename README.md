@@ -1,4 +1,4 @@
-# 全球資產觀察 Global Asset Watch
+# 全球資產觀察 Global Asset Watch・東西雙觀
 
 替全球可投資資產量「體溫」並起卦，以易經的爻、卦、消息與四德，用長期的眼光看陰陽盛衰與經濟循環。
 
@@ -12,6 +12,24 @@
 - **長期溫度熱力圖**：資產 × 月份，一眼看出誰在何時盛、何時衰
 - **陰陽消長**：風險資產站上 40 週線的比例、風險與避險資產溫度
 - **轉折訊號**：美元／新興市場、美債殖利率／房屋建築、油價／消費零售三組「見頂＋對應資產上漲」
+
+## 雙元設計
+
+同一份資料、兩套分析語言，右上角可切換「東方／對照／西方」：
+
+| 主題 | 東方・以易觀勢 | 西方・量化財金 |
+|---|---|---|
+| 總覽 | 全球市場總卦、動爻 | Market Regime、廣度、RSI、相關性 |
+| 景氣 | 四時・元亨利貞 | Investment Clock ＋ 各階段資產回測 |
+| 個別資產 | 本卦（64 卦） | 技術評分卡（RSI、MACD、%B、12-1 動能） |
+| 強弱 | 溫度、四象 | CAGR、波動、Sharpe、Sortino、最大回撤、Calmar |
+| 消長 | 十二消息卦 | 廣度、跨資產相關係數 |
+| 配置 | — | 風險平價、雙動能（GEM） |
+| 歸因 | — | 匯率歸因（variance analysis 差異分解） |
+| 轉折 | 泰否之機 | Hartnett 軟著陸驗證 |
+| 對照 | 東方分數 vs 西方技術分數的一致度散佈圖 | |
+
+西方方法比照 quantstats、pyfolio、empyrical、TA-Lib、ta、PyPortfolioOpt、Riskfolio-Lib 的計算口徑，以純 Python 重新實作（`scripts/western.py`）；匯率歸因採用 Claude 財務分析 skill「variance-analysis」的分解與重大性門檻。
 
 ## 易經框架
 
@@ -37,7 +55,13 @@ scripts/local-update.ps1 本機排程：抓資料、commit、push（GitHub Pages
 index.html, assets/      純前端，圖表用 ECharts（cdnjs）
 ```
 
-由本機 Windows 工作排程器「global-asset-watch update」每天執行。
+## 日常維護
+
+本機 Windows 工作排程器「global-asset-watch update」每週二到週六 07:30（美股收盤後）執行 `scripts/local-update.ps1`：
+
+1. 拉取最新程式 → 2. 抓資料、計算東西方指標、寫入觀察日誌 `data/journal.json` → 3. 健康檢查（資產數、資料是否過期、抓取失敗清單）→ 4. commit 並 push → 5. 確認線上網站有回應
+
+紀錄在 `logs/update-YYYY-MM.log`，最近一次結果在 `logs/status.json`（`ok` 與 `problems`）。電腦在排程時間沒開機的話，開機後會補跑。
 
 ```bash
 pip install -r requirements.txt

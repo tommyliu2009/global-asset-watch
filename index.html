@@ -3,35 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>全球資產觀察 Global Asset Watch・以易觀勢</title>
-<meta name="description" content="以易經的爻、卦、消息與四德，替全球股票、債券、利率、匯率、商品、加密資產起卦量溫，觀察陰陽盛衰與經濟循環。">
+<title>全球資產觀察 Global Asset Watch・東西雙觀</title>
+<meta name="description" content="同一份全球資產資料，用兩套語言解讀：東方以易經的爻、卦、消息與四德觀勢；西方以風險報酬、技術指標、投資時鐘、風險平價與差異分解量化。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f2a44'/%3E%3Cpath d='M16 1a15 15 0 0 1 0 30a7.5 7.5 0 0 1 0-15a7.5 7.5 0 0 0 0-15z' fill='%23c8442f'/%3E%3Ccircle cx='16' cy='8.5' r='2.2' fill='%231f2a44'/%3E%3Ccircle cx='16' cy='23.5' r='2.2' fill='%23c8442f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" defer></script>
 <script src="assets/iching.js" defer></script>
+<script src="assets/west.js" defer></script>
 <script src="assets/app.js" defer></script>
 </head>
-<body>
+<body class="mode-both">
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>全球資產觀察<small>以易觀勢</small></a>
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>全球資產觀察<small>東西雙觀</small></a>
     <nav aria-label="主要區塊">
-      <a href="#top">總卦</a>
-      <a href="#clock">四時</a>
-      <a href="#gua">卦象</a>
-      <a href="#temps">溫度</a>
+      <a href="#top">總覽</a>
+      <a href="#bridge">東西對照</a>
+      <a href="#clock">四時／時鐘</a>
+      <a href="#assets">個別資產</a>
+      <a href="#temps">溫度／風險</a>
       <a href="#heat">盛衰圖</a>
-      <a href="#balance">消息</a>
-      <a href="#signals">泰否之機</a>
-      <a href="#methods">易理與方法</a>
+      <a href="#balance">消息／廣度</a>
+      <a href="#alloc" class="w">配置</a>
+      <a href="#fx" class="w">匯率歸因</a>
+      <a href="#signals">轉折</a>
+      <a href="#journal">日誌</a>
+      <a href="#methods">方法</a>
     </nav>
-    <span class="stamp" id="stamp">載入中…</span>
+    <div class="seg mode" id="modeSeg" role="group" aria-label="視角">
+      <button data-m="east">東方</button><button data-m="both">對照</button><button data-m="west">西方</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap" id="top">
-  <section class="hero">
-    <div class="hero-main">
+  <p class="stamp-line"><span id="stamp">載入中…</span>　同一份資料，兩種語言：<b class="tag-e">東方・以易觀勢</b> 與 <b class="tag-w">西方・量化財金</b>。右上角可切換視角。</p>
+
+  <!-- ============ 總覽 ============ -->
+  <section class="duo hero-duo">
+    <article class="card e east-hero">
+      <div class="side-tag">東方・易經</div>
       <p class="motto">易，窮則變，變則通，通則久。——《繫辭下》</p>
       <div class="hero-gua">
         <div class="gua-big" id="heroGua"></div>
@@ -42,14 +53,42 @@
         </div>
       </div>
       <p class="lead" id="narrative">正在讀取資料…</p>
-    </div>
-    <div class="hero-kpis" id="kpis"></div>
+      <div class="hero-kpis" id="kpis"></div>
+    </article>
+    <article class="card w west-hero">
+      <div class="side-tag">西方・量化</div>
+      <p class="motto">"The trend is your friend — until the end when it bends."</p>
+      <h1 id="wTitle">Loading…</h1>
+      <p class="lead" id="wNarrative"></p>
+      <div class="hero-kpis" id="wKpis"></div>
+    </article>
   </section>
 
+  <!-- ============ 東西對照 ============ -->
+  <section id="bridge">
+    <div class="sec-head">
+      <h2>東西對照：同一資產，兩種判讀</h2>
+      <p class="sub">橫軸是東方分數（本卦陽爻數 ÷ 6），縱軸是西方技術分數（RSI、布林 %B、MACD 柱、40 週線、12-1 動能的綜合，0–100）。落在對角線附近代表兩套方法看法一致；離對角線越遠，代表兩邊判讀分歧，往往是轉折正在醞釀、值得細看的地方。</p>
+    </div>
+    <div class="duo always">
+      <article class="card">
+        <h3>一致度散佈圖</h3>
+        <p class="note">點一下資產可看長期走勢</p>
+        <div class="chart tall" id="chartBridge"></div>
+      </article>
+      <article class="card">
+        <h3>判讀分歧最大的資產</h3>
+        <p class="note" id="bridgeNote"></p>
+        <div class="table-wrap"><table id="bridgeTable" class="compact"></table></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 四時／投資時鐘 ============ -->
   <section id="clock">
     <div class="sec-head">
-      <h2>四時：經濟的元亨利貞</h2>
-      <p class="sub">乾卦四德「元、亨、利、貞」，古人配春夏秋冬，正是萬物生、長、收、藏的循環。這裡用成長動能（橫軸）與通膨動能（縱軸）把市場放進四時：春・元＝復甦（震・木），夏・亨＝過熱（離・火），秋・利＝滯脹（兌・金），冬・貞＝衰退（坎・水）。</p>
+      <h2><span class="e">四時：經濟的元亨利貞</span><span class="both-sep">／</span><span class="w">美林投資時鐘 Investment Clock</span></h2>
+      <p class="sub"><span class="e">乾卦四德「元、亨、利、貞」配春夏秋冬：春・元＝復甦（震・木），夏・亨＝過熱（離・火），秋・利＝滯脹（兌・金），冬・貞＝衰退（坎・水）。</span><span class="w">西方的 Investment Clock 用成長與通膨兩個軸把景氣分成 Recovery、Overheat、Stagflation、Reflation 四個階段，各階段有相對占優的資產。</span>兩者用的是同一組成長動能（橫軸）與通膨動能（縱軸）。</p>
     </div>
     <div class="grid-2">
       <article class="card">
@@ -58,33 +97,63 @@
         <div class="chart tall" id="chartClock"></div>
       </article>
       <article class="card">
-        <h3>二十年四時輪替</h3>
-        <p class="note">成長、通膨兩條線，底色是當週所在的季節</p>
+        <h3>二十年輪替</h3>
+        <p class="note">成長、通膨兩條線，底色是當週所在的季節（階段）</p>
         <div class="chart tall" id="chartSeasons"></div>
+      </article>
+    </div>
+    <article class="card w">
+      <div class="side-tag">西方・回測</div>
+      <h3>各階段的資產表現（Investment Clock 回測）</h3>
+      <p class="note">在每個階段判定之後的「下一週」報酬平均，年化後列出（避免用到未來資料）；括號是上漲週數比例（勝率）。顏色越紅越好、越藍越差。</p>
+      <div class="table-wrap"><table id="clockRetTable" class="compact"></table></div>
+    </article>
+  </section>
+
+  <!-- ============ 個別資產 ============ -->
+  <section id="assets">
+    <div class="sec-head">
+      <h2><span class="e">卦象：每項資產的本卦</span><span class="both-sep">／</span><span class="w">技術指標評分卡 Technical Scorecard</span></h2>
+      <p class="sub"><span class="e">東方：六個由短到長的趨勢條件起六爻，下卦近勢、上卦長勢，依陽爻多寡排列；金框是四週內變動的爻。</span><span class="w">西方：TA-Lib 慣用的週線指標，RSI(14)、MACD(12,26,9) 柱狀、布林通道 %B(20,2σ)、12-1 動能（過去 12 個月扣掉最近 1 個月）。</span></p>
+    </div>
+    <div class="duo">
+      <div class="e">
+        <div class="side-tag">東方・卦象</div>
+        <div class="gua-board" id="guaBoard"></div>
+      </div>
+      <article class="card flush w">
+        <div class="side-tag in">西方・技術</div>
+        <div class="seg small" id="techSort" role="group" aria-label="排序">
+          <button data-s="score" class="on">依技術分數</button><button data-s="gap">依東西分歧</button><button data-s="rsi">依 RSI</button>
+        </div>
+        <div class="table-wrap tall-scroll"><table id="techTable" class="compact"></table></div>
       </article>
     </div>
   </section>
 
-  <section id="gua">
-    <div class="sec-head">
-      <h2>卦象：每項資產的本卦</h2>
-      <p class="sub">每項資產依六個由短到長的趨勢條件起六爻，成立為陽、不成立為陰，自下而上成卦。下卦（內卦）是近勢，上卦（外卦）是長勢。依陽爻多寡由盛到衰排列；金框是四週以來變動的爻（動爻）。點一張看長期走勢。</p>
-    </div>
-    <div class="gua-board" id="guaBoard"></div>
-  </section>
-
+  <!-- ============ 溫度／風險報酬 ============ -->
   <section id="temps">
     <div class="sec-head">
-      <h2>溫度：盛衰的刻度</h2>
-      <p class="sub">溫度＝目前價格偏離 40 週均線（約 200 日線）的幅度，在自己過去十年裡排第幾百分位。0 為陰之極、100 為陽之極。四象依價格與均線的關係分為 ⚎少陽、⚌太陽、⚍少陰、⚏太陰。點一列看長期走勢。</p>
-      <div class="controls">
-        <div class="seg" id="sortSeg" role="group" aria-label="排序">
+      <h2><span class="e">溫度：盛衰的刻度</span><span class="both-sep">／</span><span class="w">風險與報酬 Risk / Return</span></h2>
+      <p class="sub"><span class="e">溫度＝價格偏離 40 週均線，在自己十年歷史中的百分位；0 為陰之極、100 為陽之極。</span><span class="w">風險報酬指標比照 quantstats／empyrical：年化報酬（CAGR）、年化波動、Sharpe、Sortino、最大回撤、目前距高點回撤、Calmar。無風險利率用 3 個月國庫券。</span>點一列看長期走勢。</p>
+    </div>
+    <article class="card flush e">
+      <div class="side-tag in">東方・溫度</div>
+      <div class="controls in">
+        <div class="seg small" id="sortSeg" role="group" aria-label="排序">
           <button data-s="group" class="on">依類別</button><button data-s="hot">由盛到衰</button><button data-s="cold">由衰到盛</button>
         </div>
       </div>
-    </div>
-    <article class="card flush">
       <div class="table-wrap"><table id="tempTable"></table></div>
+    </article>
+    <article class="card flush w">
+      <div class="side-tag in">西方・風險報酬</div>
+      <div class="controls in">
+        <div class="seg small" id="riskSeg" role="group" aria-label="期間">
+          <button data-p="r3" class="on">近 3 年</button><button data-p="r10">近 10 年</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="riskTable"></table></div>
     </article>
     <article class="card" id="detailCard" hidden>
       <div class="detail-head">
@@ -93,83 +162,173 @@
           <button data-y="3">3 年</button><button data-y="5">5 年</button><button data-y="10" class="on">10 年</button><button data-y="20">20 年</button>
         </div>
       </div>
-      <div class="detail-gua" id="detailGua"></div>
+      <div class="duo detail-duo">
+        <div class="detail-gua e" id="detailGua"></div>
+        <div class="detail-west w" id="detailWest"></div>
+      </div>
       <p class="note" id="detailNote"></p>
       <div class="chart tall" id="chartDetail"></div>
     </article>
   </section>
 
+  <!-- ============ 盛衰圖 ============ -->
   <section id="heat">
     <div class="sec-head">
-      <h2>盛衰圖：二十年的陰陽起落</h2>
-      <p class="sub">每一格是一個月底的溫度。紅為陽盛，藍為陰盛。由上往下看同一時間誰盛誰衰，由左往右看同一資產「盛極而衰、衰極而盛」的起落。</p>
+      <h2>盛衰圖／溫度熱力圖 Heatmap</h2>
+      <p class="sub">每一格是一個月底的溫度。紅為陽盛（強勢、偏熱），藍為陰盛（弱勢、偏冷）。由上往下看同一時間的強弱輪動，由左往右看同一資產「盛極而衰、衰極而盛」的循環。</p>
     </div>
     <article class="card">
       <div class="chart heat" id="chartHeat"></div>
     </article>
   </section>
 
+  <!-- ============ 消息／廣度 ============ -->
   <section id="balance">
     <div class="sec-head">
-      <h2>消息：陰陽的消長</h2>
-      <p class="sub">陽長為「息」，陽退為「消」。十二消息卦從復卦一陽初生，經臨、泰、大壯、夬到乾卦純陽；再從姤卦一陰始生，經遯、否、觀、剝到坤卦純陰，周而復始。這裡用「站上 40 週線的風險資產比例」當陽爻數，再用它和 13 週前的升降決定走在息或消的半圈。</p>
+      <h2><span class="e">消息：陰陽的消長</span><span class="both-sep">／</span><span class="w">市場廣度與相關性 Breadth &amp; Correlation</span></h2>
+      <p class="sub"><span class="e">陽長為息、陽退為消：復→臨→泰→大壯→夬→乾，再姤→遯→否→觀→剝→坤，周而復始。</span><span class="w">西方看「廣度」（多少資產站上 200 日線）和「相關性」：相關性升高代表資產齊漲齊跌、分散效果變差，常見於恐慌或狂熱時。</span></p>
     </div>
-    <article class="card">
-      <h3>十二消息卦</h3>
+    <article class="card e">
+      <div class="side-tag">東方・十二消息卦</div>
       <p class="note" id="xiaoxiNote"></p>
       <div class="xiaoxi-row" id="xiaoxiRow"></div>
     </article>
     <div class="grid-2">
       <article class="card">
-        <h3>陽氣比例</h3>
-        <p class="note">站上 40 週線的風險資產佔比（%），50 為陰陽分界</p>
+        <h3><span class="e">陽氣比例</span><span class="both-sep">／</span><span class="w">廣度：站上 200 日線的比例</span></h3>
+        <p class="note">風險資產中價格在 40 週線之上的比例（%），50 為分界</p>
         <div class="chart" id="chartYang"></div>
       </article>
       <article class="card">
-        <h3>陽（風險）與陰（避險）的溫度</h3>
+        <h3><span class="e">陽（風險）與陰（避險）的溫度</span><span class="both-sep">／</span><span class="w">Risk-on vs Risk-off 溫度</span></h3>
         <p class="note">兩線交叉，常是資金由攻轉守（或由守轉攻）之時</p>
         <div class="chart" id="chartRiskSafe"></div>
       </article>
     </div>
-    <article class="card">
-      <h3>四象分布</h3>
-      <p class="note">「兩儀生四象」：價格在 40 週線上為陽、下為陰；均線上揚為盛、下彎為衰。循環次序為 ⚎少陽（陽初生）→ ⚌太陽（陽盛）→ ⚍少陰（陰初生）→ ⚏太陰（陰盛）。</p>
+    <div class="grid-2 w">
+      <article class="card">
+        <div class="side-tag">西方・相關性</div>
+        <h3>跨資產相關係數（近 52 週）</h3>
+        <p class="note">週報酬的相關係數；殖利率與 VIX 用週變動。紅為正相關、藍為負相關</p>
+        <div class="chart corr" id="chartCorr"></div>
+      </article>
+      <article class="card">
+        <div class="side-tag">西方・相關性</div>
+        <h3>風險資產平均相關係數（滾動 26 週）</h3>
+        <p class="note">越高代表齊漲齊跌、分散失效；急升常伴隨危機</p>
+        <div class="chart corr" id="chartAvgCorr"></div>
+      </article>
+    </div>
+    <article class="card e">
+      <div class="side-tag">東方・四象</div>
+      <p class="note">「兩儀生四象」：價格在 40 週線上為陽、下為陰；均線上揚為盛、下彎為衰。⚎少陽 → ⚌太陽 → ⚍少陰 → ⚏太陰，循環往復。</p>
       <div class="phase-board" id="phaseBoard"></div>
     </article>
   </section>
 
+  <!-- ============ 配置（西） ============ -->
+  <section id="alloc" class="w">
+    <div class="sec-head">
+      <h2>資產配置：風險平價與雙動能</h2>
+      <p class="sub">兩個在開源社群最常被實作的配置方法（PyPortfolioOpt、Riskfolio-Lib 等）。風險平價讓每項資產承擔相近的風險，權重與波動度成反比；雙動能（Antonacci 的 Global Equities Momentum）每月比較美股、國際股與國庫券的 12 個月報酬，股市輸給國庫券就轉進債券。僅示範方法，不是投資建議。</p>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <h3>風險平價權重（反波動度）</h3>
+        <p class="note">依近 52 週年化波動度計算</p>
+        <div class="chart" id="chartRP"></div>
+      </article>
+      <article class="card">
+        <h3>雙動能訊號（GEM）</h3>
+        <p class="note">12 個月報酬比較</p>
+        <div id="gemBox"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 匯率歸因（西） ============ -->
+  <section id="fx" class="w">
+    <div class="sec-head">
+      <h2>匯率歸因：美元投資人的報酬從哪裡來</h2>
+      <p class="sub">套用 Claude 財務分析 skill「variance-analysis」的差異分解法（如同價格／數量分解）：把美元計價報酬拆成「當地股價效果」「匯率效果」與兩者的「交互效果」，三者相加等於總報酬；匯率效果超過 ±3% 視為重大（material），會自動寫出說明。</p>
+      <div class="controls">
+        <div class="seg small" id="fxSeg" role="group" aria-label="期間">
+          <button data-p="ytd" class="on">今年以來</button><button data-p="y1">近 52 週</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <h3>報酬分解（瀑布圖）</h3>
+        <p class="note">選一個市場：<select id="fxPick"></select></p>
+        <div class="chart" id="chartFx"></div>
+      </article>
+      <article class="card">
+        <h3>各市場分解與說明</h3>
+        <div class="table-wrap"><table id="fxTable" class="compact"></table></div>
+        <ul class="fx-notes" id="fxNotes"></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 轉折 ============ -->
   <section id="signals">
     <div class="sec-head">
-      <h2>泰否之機：三組轉折訊號</h2>
-      <p class="sub">否卦「大往小來」，泰卦「小往大來」。美銀策略師 Michael Hartnett 的軟著陸驗證正是這個道理：領頭資產見頂（大者往），對應資產跟著上漲（小者來），才是否極泰來、轉守為攻；若見頂了對應資產卻不漲，則天地不交，反是硬著陸之兆。</p>
+      <h2><span class="e">泰否之機</span><span class="both-sep">／</span><span class="w">Hartnett 軟著陸驗證</span>：三組轉折訊號</h2>
+      <p class="sub"><span class="e">否卦「大往小來」，泰卦「小往大來」：領頭資產見頂（大者往）、對應資產上漲（小者來），才是否極泰來。</span><span class="w">美銀策略師 Michael Hartnett 的三組驗證：美元見頂＋新興市場漲、殖利率見頂＋房屋建築商漲、油價見頂＋零售漲；若見頂但對應資產不漲，則是硬著陸警訊。</span></p>
     </div>
     <div class="signal-grid" id="signalGrid"></div>
   </section>
 
-  <section id="methods">
-    <div class="sec-head"><h2>易理與方法</h2></div>
-    <article class="card prose">
-      <h3>為什麼用易經</h3>
-      <p>易經講的是「變」：陰陽相推、盛極而衰、否極泰來。市場的長期趨勢也是如此。這裡借用易經的符號系統來<b>描述</b>趨勢結構，讓長短期的強弱一眼可辨；每一爻都由實際價格計算而來，不是占卜，也不預言未來。</p>
-      <h3>六爻（自下而上）</h3>
-      <p><b>初爻</b>：價格在 4 週線之上；<b>二爻</b>：近 4 週上漲；<b>三爻</b>：價格在 13 週線之上；<b>四爻</b>：13 週線上揚；<b>五爻</b>：價格在 40 週線之上；<b>上爻</b>：40 週線比 13 週前高。成立為陽爻，不成立為陰爻。初、二、三爻成下卦（內卦，近勢），四、五、上爻成上卦（外卦，長勢）。這樣排的好處是卦義自然對得上：近勢轉強而長勢未轉是<b>泰</b>（地天泰），長勢猶強而近勢轉弱是<b>否</b>（天地否）；只有初爻轉陽是<b>復</b>（一陽來復），只剩上爻為陽是<b>剝</b>。</p>
-      <h3>本卦、動爻、之卦</h3>
-      <p>本卦是本週的卦；和四週前（總卦用 13 週前）比較，改變的爻就是動爻，原來的卦則是它變來的源頭。動爻越多，代表局勢變化越劇烈。</p>
-      <h3>全球市場總卦</h3>
-      <p>對所有風險資產（股票、產業、商品、加密、高收益債、REITs），逐爻看陽爻是否過半；過半為陽，否則為陰，合成一個總卦。</p>
-      <h3>十二消息卦</h3>
-      <p>站上 40 週線的風險資產比例 × 6，四捨五入為陽爻數；比例比 13 週前高走「息」的半圈（復、臨、泰、大壯、夬、乾），低則走「消」的半圈（姤、遯、否、觀、剝、坤）。</p>
-      <h3>四時與四德</h3>
-      <p>成長動能：銅／金比、股／債比（標普500 ÷ 長天期公債 ETF）、非必需／必需消費比、10 年期殖利率，四者 26 週變化的十年 z 分數平均。通膨動能：原油、綜合商品、10 年期通膨預期的 26 週變化 z 分數平均。成長正、通膨負為春（元・復甦）；兩者皆正為夏（亨・過熱）；成長負、通膨正為秋（利・滯脹）；兩者皆負為冬（貞・衰退）。季節與八卦、五行的對應採後天八卦方位：震東春木、離南夏火、兌西秋金、坎北冬水。</p>
-      <h3>溫度與四象</h3>
-      <p>價格類資產：<code>價格 ÷ 40 週均線 − 1</code>；利率、利差、VIX 這類「水位」資產：<code>數值 − 40 週均線</code>，再放進自己過去 520 週（十年）裡排百分位。四象依價格在 40 週線上下（陰陽）與均線 13 週方向（盛衰）劃分。注意：對殖利率、信用利差、VIX、美元等資產，「陽」只代表數值在上升，不代表對投資人有利。</p>
-      <h3>資料來源與限制</h3>
-      <p>價格與殖利率來自 Yahoo Finance 的日資料；實質利率、殖利率曲線、通膨預期、高收益債信用利差來自 FRED（高收益債利差只有近三年）。日資料取每週最後一個交易日，做成約二十年的週序列。資金流向（如 EPFR 基金流量）屬付費資料，未收錄。</p>
-      <p class="disclaimer">本站僅為資料整理與研究用途，卦象是趨勢的符號化描述，並非占卜，亦不構成任何投資建議。</p>
+  <!-- ============ 日誌 ============ -->
+  <section id="journal">
+    <div class="sec-head">
+      <h2>觀察日誌</h2>
+      <p class="sub">每天收盤後自動更新一次，並把當天的東西方判讀記一筆，累積成長期的觀察紀錄。</p>
+    </div>
+    <article class="card flush">
+      <div class="table-wrap"><table id="journalTable" class="compact"></table></div>
     </article>
+  </section>
+
+  <!-- ============ 方法 ============ -->
+  <section id="methods">
+    <div class="sec-head"><h2>方法與資料</h2></div>
+    <div class="duo always">
+      <article class="card prose">
+        <div class="side-tag">東方・易理</div>
+        <h3>為什麼用易經</h3>
+        <p>易經講「變」：陰陽相推、盛極而衰、否極泰來。這裡借用易經的符號系統來<b>描述</b>趨勢結構；每一爻都由實際價格計算，不是占卜，也不預言未來。</p>
+        <h3>六爻（自下而上）</h3>
+        <p><b>初爻</b> 價格在 4 週線上；<b>二爻</b> 近 4 週上漲；<b>三爻</b> 價格在 13 週線上；<b>四爻</b> 13 週線上揚；<b>五爻</b> 價格在 40 週線上；<b>上爻</b> 40 週線比 13 週前高。成立為陽爻。下卦（內卦）＝近勢，上卦（外卦）＝長勢。於是近勢轉強而長勢未轉為<b>泰</b>，長勢猶強而近勢轉弱為<b>否</b>；只有初爻轉陽為<b>復</b>，只剩上爻為陽為<b>剝</b>。</p>
+        <h3>總卦、動爻、消息、四時</h3>
+        <p>總卦：風險資產逐爻多數決。動爻：與 13 週前（個別資產 4 週前）相比改變的爻。十二消息卦：站上 40 週線的風險資產比例 × 6 為陽爻數，依 13 週升降走「息」或「消」半圈。四時：成長與通膨動能的四象限，配乾卦四德與後天八卦（震東春木、離南夏火、兌西秋金、坎北冬水）。</p>
+        <h3>溫度與四象</h3>
+        <p>價格偏離 40 週均線（利率類用差值）在自己十年歷史中的百分位。四象依價格在均線上下（陰陽）與均線方向（盛衰）劃分。殖利率、利差、VIX、美元的「陽」只代表數值上升，不代表對投資人有利。</p>
+      </article>
+      <article class="card prose">
+        <div class="side-tag">西方・量化</div>
+        <h3>方法與對應的開源工具</h3>
+        <p>以下方法都以純 Python 重新實作，計算口徑比照這些 GitHub 上最常用的開源專案（星數為 2026 年 12 月）：</p>
+        <ul class="src">
+          <li><b>風險報酬</b>：CAGR、波動、Sharpe、Sortino、最大回撤、Calmar —— <a href="https://github.com/ranaroussi/quantstats">quantstats</a>（約 8k★）、<a href="https://github.com/quantopian/pyfolio">pyfolio</a>（約 6.4k★）、<a href="https://github.com/quantopian/empyrical">empyrical</a></li>
+          <li><b>技術指標</b>：RSI（Wilder）、MACD、布林 %B —— <a href="https://github.com/TA-Lib/ta-lib-python">TA-Lib</a>（約 12.5k★）、<a href="https://github.com/bukosabino/ta">ta</a>（約 5.3k★）</li>
+          <li><b>配置</b>：風險平價（反波動度）、相關係數矩陣 —— <a href="https://github.com/PyPortfolio/PyPortfolioOpt">PyPortfolioOpt</a>（約 6.2k★）、<a href="https://github.com/dcajasn/Riskfolio-Lib">Riskfolio-Lib</a>（約 4.6k★）</li>
+          <li><b>動能</b>：12-1 橫斷面動能（Jegadeesh &amp; Titman）、Global Equities Momentum（Antonacci）</li>
+          <li><b>景氣階段</b>：Merrill Lynch Investment Clock（2004），以下一週報酬回測各階段表現</li>
+          <li><b>差異分解</b>：Claude 財務分析 skill「variance-analysis」的價格／數量分解與重大性門檻，用在匯率歸因</li>
+          <li>更多資源可參考 <a href="https://github.com/wilsonfreitas/awesome-quant">awesome-quant</a>（約 31k★）</li>
+        </ul>
+        <h3>技術分數</h3>
+        <p>RSI、%B（截在 0–1）× 100、MACD 柱是否為正、價格是否在 40 週線上、12-1 動能是否為正，五項（各 0–100）平均。東方分數＝陽爻數 ÷ 6 × 100。</p>
+        <h3>資料與限制</h3>
+        <p>價格與殖利率：Yahoo Finance 日資料；實質利率、殖利率曲線、通膨預期、高收益債利差：FRED（利差只有近三年）。取每週最後交易日，做成約二十年週序列。資金流向（EPFR）屬付費資料，未收錄。回測未計交易成本與稅。</p>
+      </article>
+    </div>
+    <p class="disclaimer">本站僅為資料整理與研究用途；卦象是趨勢的符號化描述而非占卜，量化指標描述的是過去，皆不構成任何投資建議。</p>
   </section>
 </main>
 
-<footer class="foot"><div class="wrap">全球資產觀察・以易觀勢 · 資料：Yahoo Finance、FRED · <span id="footStamp"></span></div></footer>
+<footer class="foot"><div class="wrap">全球資產觀察・東西雙觀 · 資料：Yahoo Finance、FRED · <span id="footStamp"></span></div></footer>
 </body>
 </html>

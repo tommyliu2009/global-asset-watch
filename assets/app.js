@@ -2,10 +2,10 @@
 (() => {
   const C = { yang: '#c8442f', yin: '#2f5d8a', ink: '#1f2a44', muted: '#7b8291', line: '#e4ded1', gold: '#b8892b', green: '#3d8b5a' };
   const SEASON = {
-    復甦: { color: '#5f9a6b', fill: 'rgba(127,178,138,.16)', word: '春', de: '元', gua: '震', xing: '木' },
-    過熱: { color: '#d9805f', fill: 'rgba(217,128,95,.16)', word: '夏', de: '亨', gua: '離', xing: '火' },
-    滯脹: { color: '#b08a2e', fill: 'rgba(201,163,74,.18)', word: '秋', de: '利', gua: '兌', xing: '金' },
-    衰退: { color: '#6f8fb3', fill: 'rgba(111,143,179,.16)', word: '冬', de: '貞', gua: '坎', xing: '水' },
+    復甦: { en: 'Recovery', color: '#5f9a6b', fill: 'rgba(127,178,138,.16)', word: '春', de: '元', gua: '震', xing: '木' },
+    過熱: { en: 'Overheat', color: '#d9805f', fill: 'rgba(217,128,95,.16)', word: '夏', de: '亨', gua: '離', xing: '火' },
+    滯脹: { en: 'Stagflation', color: '#b08a2e', fill: 'rgba(201,163,74,.18)', word: '秋', de: '利', gua: '兌', xing: '金' },
+    衰退: { en: 'Reflation', color: '#6f8fb3', fill: 'rgba(111,143,179,.16)', word: '冬', de: '貞', gua: '坎', xing: '水' },
   };
   const PHASES = ['少陽', '太陽', '少陰', '太陰'];
   const DIGRAM = { 太陽: '⚌', 少陰: '⚍', 少陽: '⚎', 太陰: '⚏' };
@@ -15,6 +15,17 @@
   const charts = [];
   let D, A, W;   // data, asset map, weeks
 
+  // 東方／對照／西方 視角切換
+  function setMode(m) {
+    document.body.classList.remove('mode-east', 'mode-west', 'mode-both');
+    document.body.classList.add('mode-' + m);
+    document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+    try { localStorage.setItem('gaw-mode', m); } catch (e) { /* ignore */ }
+    requestAnimationFrame(() => charts.forEach((c) => c.resize()));
+  }
+  document.querySelector('#modeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+  let saved = null; try { saved = localStorage.getItem('gaw-mode'); } catch (e) { /* ignore */ }
+  setMode(new URLSearchParams(location.search).get('mode') || saved || 'both');
   const mk = (el) => { const c = echarts.init(typeof el === 'string' ? $(el) : el, null, { renderer: 'canvas' }); charts.push(c); return c; };
   window.addEventListener('resize', () => charts.forEach((c) => c.resize()));
 
@@ -44,9 +55,10 @@
   fetch('data/watch.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     D = d; W = d.weeks; A = {};
     d.assets.forEach((a, i) => { a.order = i; A[a.id] = a; });
-    $('#stamp').textContent = '更新：' + d.updated;
+    $('#stamp').textContent = '資料更新：' + d.updated + '（台北時間）';
     $('#footStamp').textContent = '最後更新 ' + d.updated + '（台北時間）';
-    const steps = { renderHero, renderClock, renderSeasons, table: () => renderTable('group'), renderGua, renderHeat, renderBalance, renderXiaoxi, renderPhaseBoard, renderSignals, detail: () => showDetail('^GSPC', false) };
+    const steps = { renderHero, renderClock, renderSeasons, table: () => renderTable('group'), renderGua, renderHeat, renderBalance, renderXiaoxi, renderPhaseBoard, renderSignals, detail: () => showDetail('^GSPC', false),
+      west: () => window.renderWest && window.renderWest({ D, A, W, mk, $, C, SEASON, tColor, fmtNum, fmtChg, lastIdx, firstIdx, smooth, showDetail, GROUP_ORDER }) };
     Object.entries(steps).forEach(([k, f]) => { try { f(); } catch (e) { console.error(k, e); } });
   }).catch((e) => { $('#narrative').textContent = '資料載入失敗：' + e; });
 
@@ -202,6 +214,7 @@
     detailId = id; markSel();
     const a = A[id], m = D.metrics[id], xs = D.series[id], ts = D.temp[id], ph = D.phase[id];
     $('#detailCard').hidden = false;
+    if (window.westDetail) window.westDetail(id);
     const g = IChing.info(m.hex), mv4 = IChing.movingLines(m.hex4, m.hex);
     $('#detailTitle').innerHTML = `${a.name} ${badge(m.phase)}`;
     $('#detailGua').innerHTML = g ? `${IChing.svg(g.code, 54, { moving: mv4 })}<div><b>${g.full}</b>　${g.judg}<br><span>${g.read}</span>${mv4 ? `<br><small>四週前為「${IChing.info(m.hex4).full}」，動 ${IChing.lineList(mv4).join('、')} 爻（金框）</small>` : ''}</div>` : '';

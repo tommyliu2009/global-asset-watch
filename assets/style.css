@@ -10,6 +10,7 @@
   --yin: #2f5d8a;       /* 靛 */
   --yin-soft: #9cb7d1;
   --gold: #b8892b;
+  --green: #3d8b5a;
   --radius: 12px;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
@@ -176,4 +177,65 @@ tbody tr.row.sel td { background: #f3ead6; }
   .signal-grid, .phase-board, .hero-kpis { grid-template-columns: 1fr; }
   .hero h1 { font-size: 22px; }
   .hero-gua { flex-direction: column; }
+}
+
+/* ===== 東西雙觀 ===== */
+.mode { flex: none; }
+.mode button[data-m="east"].on { color: var(--yang); }
+.mode button[data-m="west"].on { color: var(--yin); }
+body.mode-east .w, body.mode-west .e { display: none !important; }
+body:not(.mode-both) .both-sep { display: none; }
+.duo { display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 16px; }
+body.mode-both .duo, .duo.always { grid-template-columns: 1fr 1fr; }
+.duo > .card { margin-bottom: 0; }
+.stamp-line { margin: 18px 0 0; font-size: 13px; color: var(--ink2); }
+.tag-e { color: var(--yang); }
+.tag-w { color: var(--yin); }
+.side-tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; padding: 2px 9px; border-radius: 999px; margin-bottom: 8px; }
+.e .side-tag, .e.side-tag, .card.e > .side-tag, div.e > .side-tag { background: #f6ddd5; color: var(--yang); }
+.w .side-tag, .card.w > .side-tag { background: #dbe6f1; color: var(--yin); }
+.duo.always .card:first-child .side-tag { background: #f6ddd5; color: var(--yang); }
+.duo.always .card:last-child .side-tag { background: #dbe6f1; color: var(--yin); }
+.side-tag.in { margin: 12px 0 8px 14px; }
+.controls.in { float: right; margin: 10px 14px 0 0; }
+.seg.small button { padding: 3px 9px; font-size: 12px; }
+#techSort { float: right; margin: 10px 14px 0 0; }
+.hero-duo { padding-top: 14px; }
+.hero-duo h1 { font-size: 24px; line-height: 1.35; margin: 0 0 6px; font-family: "Noto Serif TC", "PMingLiU", serif; }
+.hero-duo h1 span { color: var(--yang); }
+.west-hero h1 span { color: var(--yin); }
+.hero-duo .lead { font-size: 14.5px; margin-bottom: 14px; }
+.hero-duo .hero-kpis { grid-template-columns: 1fr 1fr; }
+.hero-duo .kpi .v { font-size: 22px; }
+body:not(.mode-both) .hero-duo .hero-kpis { grid-template-columns: repeat(4, 1fr); }
+table.compact th, table.compact td { padding: 6px 10px; font-size: 13px; }
+table.compact small { color: var(--muted); font-weight: 400; }
+.tall-scroll { max-height: 640px; overflow-y: auto; clear: both; }
+.ok { color: var(--green, #3d8b5a); font-weight: 600; font-size: 12px; }
+.diverge { color: var(--gold); font-weight: 700; font-size: 12px; }
+.chart.corr { height: 420px; }
+.detail-duo { margin: 10px 0 0; }
+.wd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wd div { background: #f3f6f9; border-radius: 8px; padding: 6px 10px; }
+.wd small { display: block; font-size: 11px; color: var(--muted); }
+.wd b { font-family: var(--mono); font-size: 15px; }
+.gem-row { display: grid; grid-template-columns: 120px 1fr 70px; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+.gem-row.on { background: #fff3dc; box-shadow: inset 0 0 0 1.5px var(--gold); }
+.gem-bar { height: 10px; background: #ece6d9; border-radius: 5px; overflow: hidden; }
+.gem-bar i { display: block; height: 100%; }
+.gem-row b { font-family: var(--mono); text-align: right; }
+.gem-pick { font-size: 16px; margin: 14px 0 6px; }
+.fx-notes { margin: 12px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+.fx-notes li { margin-bottom: 4px; }
+select { font: inherit; font-size: 13px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); }
+ul.src { padding-left: 18px; margin: 0 0 10px; color: var(--ink2); font-size: 14px; }
+ul.src li { margin-bottom: 4px; }
+.disclaimer { font-weight: 600; text-align: center; margin: 10px 0 0; }
+@media (max-width: 1100px) {
+  nav a { padding: 6px 6px; font-size: 13px; }
+}
+@media (max-width: 900px) {
+  body.mode-both .duo, .duo.always { grid-template-columns: 1fr; }
+  .wd { grid-template-columns: repeat(2, 1fr); }
+  body:not(.mode-both) .hero-duo .hero-kpis { grid-template-columns: 1fr 1fr; }
 }
