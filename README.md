@@ -2,7 +2,7 @@
 
 替全球可投資資產量「體溫」並起卦，以易經的爻、卦、消息與四德，用長期的眼光看陰陽盛衰與經濟循環。
 
-**網站：** https://tommyliu2009.github.io/global-asset-watch/
+**網站：** https://a.moneyflow.tw/（舊網址 https://tommyliu2009.github.io/global-asset-watch/ 會自動轉址）
 
 ## 內容
 
