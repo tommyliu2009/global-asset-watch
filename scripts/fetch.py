@@ -202,6 +202,22 @@ def phase(price, ma, ma_prev):
     return "少陰" if up else "太陰"
 
 
+# 六爻: bit0 = 初爻 (shortest) ... bit5 = 上爻 (longest). 1 = 陽, 0 = 陰.
+# 下卦（內卦）= 近勢 4~13 週；上卦（外卦）= 長勢 13~40 週。
+def hexagram(xs, ma4, ma13, ma40, i, kind):
+    if i < 13 or None in (xs[i], ma4[i], ma13[i], ma40[i], ma13[i - 4], ma40[i - 13], xs[i - 4]):
+        return None
+    lines = [
+        xs[i] >= ma4[i],              # 初爻：價格在 4 週線上
+        xs[i] >= xs[i - 4],           # 二爻：4 週漲跌
+        xs[i] >= ma13[i],             # 三爻：價格在 13 週線上
+        ma13[i] >= ma13[i - 4],       # 四爻：13 週線上揚
+        xs[i] >= ma40[i],             # 五爻：價格在 40 週線上
+        ma40[i] >= ma40[i - 13],      # 上爻：40 週線上揚
+    ]
+    return sum(1 << b for b, on in enumerate(lines) if on)
+
+
 # ---------------------------------------------------------------- main
 def main():
     today = date.today()
@@ -230,7 +246,7 @@ def main():
         time.sleep(0.3)
 
     n = len(grid)
-    temp_hist, phase_hist, metrics = {}, {}, {}
+    temp_hist, phase_hist, hex_hist, metrics = {}, {}, {}, {}
     for m in meta:
         sym, kind = m["id"], m["kind"]
         xs = series[sym]
@@ -243,6 +259,9 @@ def main():
                 dev.append(x - a)
             else:
                 dev.append(x / a - 1 if a > 0 else None)
+        ma4, ma13 = sma(xs, 4), sma(xs, 13)
+        hexes = [hexagram(xs, ma4, ma13, ma, i, kind) for i in range(n)]
+        hex_hist[sym] = hexes
         temps, phases = [], []
         for i in range(n):
             temps.append(pct_rank(dev[max(0, i - WIN + 1):i + 1], dev[i]))
@@ -265,6 +284,7 @@ def main():
             "last": rnd(xs[i], 6), "ma40": rnd(ma[i], 6), "dev": rnd(dev[i]),
             "temp": rnd(temps[i], 3), "temp13": rnd(temps[i - 13], 3) if i >= 13 else None,
             "phase": phases[i],
+            "hex": hexes[i], "hex4": hexes[i - 4] if i >= 4 else None, "hex13": hexes[i - 13] if i >= 13 else None,
             "c4": rnd(change(xs, i, 4, kind)), "c13": rnd(change(xs, i, 13, kind)),
             "c52": rnd(change(xs, i, 52, kind)), "ytd": rnd(ytd),
             "hi52": rnd(max(recent), 6) if recent else None,
@@ -275,6 +295,14 @@ def main():
     # and average temperature of risk vs safe assets.
     risk = [m["id"] for m in meta if m["role"] == "risk"]
     safe = [m["id"] for m in meta if m["role"] == "safe"]
+    # market hexagram: each line is yang when most risk assets have that line yang
+    mhex = []
+    for i in range(n):
+        hs = [hex_hist[s][i] for s in risk if hex_hist[s][i] is not None]
+        if len(hs) < 8:
+            mhex.append(None)
+            continue
+        mhex.append(sum(1 << b for b in range(6) if sum((h >> b) & 1 for h in hs) * 2 > len(hs)))
     yang_share, risk_t, safe_t = [], [], []
     for i in range(n):
         ph = [phase_hist[s][i] for s in risk if phase_hist[s][i]]
@@ -373,6 +401,8 @@ def main():
         "series": {k: [rnd(v, 6) for v in xs] for k, xs in series.items()},
         "temp": temp_hist,
         "phase": phase_hist,
+        "hex": hex_hist,
+        "market_hex": mhex,
         "metrics": metrics,
         "balance": {"yang_share": yang_share, "risk_temp": risk_t, "safe_temp": safe_t},
         "cycle": {"growth": growth, "inflation": infl, "phase": clock},

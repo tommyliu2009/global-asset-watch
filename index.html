@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>全球資產觀察 Global Asset Watch</title>
-<meta name="description" content="用二十年的週資料替全球股票、債券、利率、匯率、商品、加密資產量體溫，觀察陰陽盛衰與經濟循環。">
+<title>全球資產觀察 Global Asset Watch・以易觀勢</title>
+<meta name="description" content="以易經的爻、卦、消息與四德，替全球股票、債券、利率、匯率、商品、加密資產起卦量溫，觀察陰陽盛衰與經濟循環。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f2a44'/%3E%3Cpath d='M16 1a15 15 0 0 1 0 30a7.5 7.5 0 0 1 0-15a7.5 7.5 0 0 0 0-15z' fill='%23c8442f'/%3E%3Ccircle cx='16' cy='8.5' r='2.2' fill='%231f2a44'/%3E%3Ccircle cx='16' cy='23.5' r='2.2' fill='%23c8442f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" defer></script>
+<script src="assets/iching.js" defer></script>
 <script src="assets/app.js" defer></script>
 </head>
 <body>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>全球資產觀察<small>Global Asset Watch</small></a>
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>全球資產觀察<small>以易觀勢</small></a>
     <nav aria-label="主要區塊">
-      <a href="#top">總覽</a>
-      <a href="#clock">經濟四季</a>
-      <a href="#temps">資產溫度</a>
-      <a href="#heat">長期熱力圖</a>
-      <a href="#balance">陰陽消長</a>
-      <a href="#signals">轉折訊號</a>
-      <a href="#methods">方法</a>
+      <a href="#top">總卦</a>
+      <a href="#clock">四時</a>
+      <a href="#gua">卦象</a>
+      <a href="#temps">溫度</a>
+      <a href="#heat">盛衰圖</a>
+      <a href="#balance">消息</a>
+      <a href="#signals">泰否之機</a>
+      <a href="#methods">易理與方法</a>
     </nav>
     <span class="stamp" id="stamp">載入中…</span>
   </div>
@@ -29,8 +31,16 @@
 
 <main class="wrap" id="top">
   <section class="hero">
-    <div class="hero-text">
-      <h1>今天的全球市場，<span id="heroPhase">…</span></h1>
+    <div class="hero-main">
+      <p class="motto">易，窮則變，變則通，通則久。——《繫辭下》</p>
+      <div class="hero-gua">
+        <div class="gua-big" id="heroGua"></div>
+        <div>
+          <h1 id="heroTitle">起卦中…</h1>
+          <p class="judg" id="heroJudg"></p>
+          <ul class="lines" id="heroLines"></ul>
+        </div>
+      </div>
       <p class="lead" id="narrative">正在讀取資料…</p>
     </div>
     <div class="hero-kpis" id="kpis"></div>
@@ -38,8 +48,8 @@
 
   <section id="clock">
     <div class="sec-head">
-      <h2>經濟四季時鐘</h2>
-      <p class="sub">橫軸是成長動能，縱軸是通膨動能（各自 26 週變化的十年 z 分數）。四個象限對應景氣的四季：復甦（春）、過熱（夏）、滯脹（秋）、衰退（冬）。</p>
+      <h2>四時：經濟的元亨利貞</h2>
+      <p class="sub">乾卦四德「元、亨、利、貞」，古人配春夏秋冬，正是萬物生、長、收、藏的循環。這裡用成長動能（橫軸）與通膨動能（縱軸）把市場放進四時：春・元＝復甦（震・木），夏・亨＝過熱（離・火），秋・利＝滯脹（兌・金），冬・貞＝衰退（坎・水）。</p>
     </div>
     <div class="grid-2">
       <article class="card">
@@ -48,20 +58,28 @@
         <div class="chart tall" id="chartClock"></div>
       </article>
       <article class="card">
-        <h3>二十年四季輪替</h3>
+        <h3>二十年四時輪替</h3>
         <p class="note">成長、通膨兩條線，底色是當週所在的季節</p>
         <div class="chart tall" id="chartSeasons"></div>
       </article>
     </div>
   </section>
 
+  <section id="gua">
+    <div class="sec-head">
+      <h2>卦象：每項資產的本卦</h2>
+      <p class="sub">每項資產依六個由短到長的趨勢條件起六爻，成立為陽、不成立為陰，自下而上成卦。下卦（內卦）是近勢，上卦（外卦）是長勢。依陽爻多寡由盛到衰排列；金框是四週以來變動的爻（動爻）。點一張看長期走勢。</p>
+    </div>
+    <div class="gua-board" id="guaBoard"></div>
+  </section>
+
   <section id="temps">
     <div class="sec-head">
-      <h2>資產溫度表</h2>
-      <p class="sub">溫度＝目前價格偏離 40 週均線（約 200 日線）的幅度，在自己過去十年裡排第幾百分位。0 最冷、100 最熱。點一列看長期走勢。</p>
+      <h2>溫度：盛衰的刻度</h2>
+      <p class="sub">溫度＝目前價格偏離 40 週均線（約 200 日線）的幅度，在自己過去十年裡排第幾百分位。0 為陰之極、100 為陽之極。四象依價格與均線的關係分為 ⚎少陽、⚌太陽、⚍少陰、⚏太陰。點一列看長期走勢。</p>
       <div class="controls">
         <div class="seg" id="sortSeg" role="group" aria-label="排序">
-          <button data-s="group" class="on">依類別</button><button data-s="hot">由熱到冷</button><button data-s="cold">由冷到熱</button>
+          <button data-s="group" class="on">依類別</button><button data-s="hot">由盛到衰</button><button data-s="cold">由衰到盛</button>
         </div>
       </div>
     </div>
@@ -75,6 +93,7 @@
           <button data-y="3">3 年</button><button data-y="5">5 年</button><button data-y="10" class="on">10 年</button><button data-y="20">20 年</button>
         </div>
       </div>
+      <div class="detail-gua" id="detailGua"></div>
       <p class="note" id="detailNote"></p>
       <div class="chart tall" id="chartDetail"></div>
     </article>
@@ -82,8 +101,8 @@
 
   <section id="heat">
     <div class="sec-head">
-      <h2>長期溫度熱力圖</h2>
-      <p class="sub">每一格是一個月底的溫度。紅是熱（陽盛），藍是冷（陰盛）。由上往下看同一時間誰熱誰冷，由左往右看同一資產的盛衰起落。</p>
+      <h2>盛衰圖：二十年的陰陽起落</h2>
+      <p class="sub">每一格是一個月底的溫度。紅為陽盛，藍為陰盛。由上往下看同一時間誰盛誰衰，由左往右看同一資產「盛極而衰、衰極而盛」的起落。</p>
     </div>
     <article class="card">
       <div class="chart heat" id="chartHeat"></div>
@@ -92,56 +111,65 @@
 
   <section id="balance">
     <div class="sec-head">
-      <h2>陰陽消長</h2>
-      <p class="sub">風險資產（股票、商品、加密、高收益債）裡處於「陽」的比例，以及風險資產與避險資產（長債、黃金、美元、必需消費、VIX）的平均溫度。</p>
+      <h2>消息：陰陽的消長</h2>
+      <p class="sub">陽長為「息」，陽退為「消」。十二消息卦從復卦一陽初生，經臨、泰、大壯、夬到乾卦純陽；再從姤卦一陰始生，經遯、否、觀、剝到坤卦純陰，周而復始。這裡用「站上 40 週線的風險資產比例」當陽爻數，再用它和 13 週前的升降決定走在息或消的半圈。</p>
     </div>
+    <article class="card">
+      <h3>十二消息卦</h3>
+      <p class="note" id="xiaoxiNote"></p>
+      <div class="xiaoxi-row" id="xiaoxiRow"></div>
+    </article>
     <div class="grid-2">
       <article class="card">
         <h3>陽氣比例</h3>
-        <p class="note">站上 40 週線的風險資產佔比（%）</p>
+        <p class="note">站上 40 週線的風險資產佔比（%），50 為陰陽分界</p>
         <div class="chart" id="chartYang"></div>
       </article>
       <article class="card">
-        <h3>風險 vs 避險 溫度</h3>
-        <p class="note">兩條線交叉，常是資金從進攻轉防守（或反過來）的時刻</p>
+        <h3>陽（風險）與陰（避險）的溫度</h3>
+        <p class="note">兩線交叉，常是資金由攻轉守（或由守轉攻）之時</p>
         <div class="chart" id="chartRiskSafe"></div>
       </article>
     </div>
     <article class="card">
       <h3>四象分布</h3>
-      <p class="note">四象依「價格在 40 週線之上或之下」與「40 週線往上或往下」分成：少陽（陽初生）→ 太陽（陽盛）→ 少陰（陰初生）→ 太陰（陰盛），循環往復。</p>
+      <p class="note">「兩儀生四象」：價格在 40 週線上為陽、下為陰；均線上揚為盛、下彎為衰。循環次序為 ⚎少陽（陽初生）→ ⚌太陽（陽盛）→ ⚍少陰（陰初生）→ ⚏太陰（陰盛）。</p>
       <div class="phase-board" id="phaseBoard"></div>
     </article>
   </section>
 
   <section id="signals">
     <div class="sec-head">
-      <h2>轉折訊號：三組「見頂＋對應資產上漲」</h2>
-      <p class="sub">參考美銀策略師 Michael Hartnett 在《The Flow Show》提出的軟著陸驗證：領頭資產見頂，而且對應資產跟著上漲，才是真的「轉守為攻」；如果見頂了對應資產卻不漲，反而是硬著陸警訊。</p>
+      <h2>泰否之機：三組轉折訊號</h2>
+      <p class="sub">否卦「大往小來」，泰卦「小往大來」。美銀策略師 Michael Hartnett 的軟著陸驗證正是這個道理：領頭資產見頂（大者往），對應資產跟著上漲（小者來），才是否極泰來、轉守為攻；若見頂了對應資產卻不漲，則天地不交，反是硬著陸之兆。</p>
     </div>
     <div class="signal-grid" id="signalGrid"></div>
   </section>
 
   <section id="methods">
-    <div class="sec-head"><h2>方法與資料</h2></div>
+    <div class="sec-head"><h2>易理與方法</h2></div>
     <article class="card prose">
-      <h3>資料來源</h3>
-      <p>價格與殖利率來自 Yahoo Finance 的日資料；實質利率、殖利率曲線、通膨預期、高收益債信用利差來自美國聖路易聯準銀行 FRED。日資料取每週最後一個交易日收盤，做成約二十年的週序列。FRED 的高收益債利差只提供近三年資料，所以它的溫度在前幾年空白。</p>
-      <h3>溫度</h3>
-      <p>價格類資產：<code>價格 ÷ 40 週均線 − 1</code>；利率、利差、VIX 這類「水位」資產：<code>數值 − 40 週均線</code>。再把目前的偏離放進自己過去 520 週（十年）的偏離值裡排百分位。這樣不同資產的溫度可以放在同一把尺上比較：90 以上代表比過去十年的九成時間都熱。</p>
-      <h3>四象（陰陽）</h3>
-      <p>價格在 40 週線之上為陽、之下為陰；40 週線與 13 週前相比往上為「盛」、往下為「衰」。線在下彎但價格已站上去是<b>少陽</b>；線往上且價格在上是<b>太陽</b>；線還往上但價格已跌破是<b>少陰</b>；線往下且價格在下是<b>太陰</b>。</p>
-      <h3>經濟四季時鐘</h3>
-      <p>成長動能：銅／金比、股／債比（標普500 ÷ 長天期公債 ETF）、非必需／必需消費比、10 年期殖利率，四者 26 週變化的十年 z 分數平均。通膨動能：原油、綜合商品、10 年期通膨預期的 26 週變化 z 分數平均。成長正、通膨負為復甦；兩者皆正為過熱；成長負、通膨正為滯脹；兩者皆負為衰退。概念近似美林投資時鐘，但完全用市場價格推估，所以比官方經濟數據快，也比較吵。</p>
-      <h3>轉折訊號</h3>
-      <p>「見頂」：最新值低於 13 週均線、13 週均線比四週前低、且離 26 週高點至少 3%（殖利率為 0.25 個百分點）。「上漲」：對應資產高於 13 週均線且 13 週報酬為正。</p>
-      <h3>限制</h3>
-      <p>資金流向（如 EPFR 基金流量）屬付費資料，這裡沒有收錄；溫度只描述價格相對自己的歷史，不代表估值高低。每天收盤後自動更新一次。</p>
-      <p class="disclaimer">本站僅為資料整理與研究用途，不構成任何投資建議。</p>
+      <h3>為什麼用易經</h3>
+      <p>易經講的是「變」：陰陽相推、盛極而衰、否極泰來。市場的長期趨勢也是如此。這裡借用易經的符號系統來<b>描述</b>趨勢結構，讓長短期的強弱一眼可辨；每一爻都由實際價格計算而來，不是占卜，也不預言未來。</p>
+      <h3>六爻（自下而上）</h3>
+      <p><b>初爻</b>：價格在 4 週線之上；<b>二爻</b>：近 4 週上漲；<b>三爻</b>：價格在 13 週線之上；<b>四爻</b>：13 週線上揚；<b>五爻</b>：價格在 40 週線之上；<b>上爻</b>：40 週線比 13 週前高。成立為陽爻，不成立為陰爻。初、二、三爻成下卦（內卦，近勢），四、五、上爻成上卦（外卦，長勢）。這樣排的好處是卦義自然對得上：近勢轉強而長勢未轉是<b>泰</b>（地天泰），長勢猶強而近勢轉弱是<b>否</b>（天地否）；只有初爻轉陽是<b>復</b>（一陽來復），只剩上爻為陽是<b>剝</b>。</p>
+      <h3>本卦、動爻、之卦</h3>
+      <p>本卦是本週的卦；和四週前（總卦用 13 週前）比較，改變的爻就是動爻，原來的卦則是它變來的源頭。動爻越多，代表局勢變化越劇烈。</p>
+      <h3>全球市場總卦</h3>
+      <p>對所有風險資產（股票、產業、商品、加密、高收益債、REITs），逐爻看陽爻是否過半；過半為陽，否則為陰，合成一個總卦。</p>
+      <h3>十二消息卦</h3>
+      <p>站上 40 週線的風險資產比例 × 6，四捨五入為陽爻數；比例比 13 週前高走「息」的半圈（復、臨、泰、大壯、夬、乾），低則走「消」的半圈（姤、遯、否、觀、剝、坤）。</p>
+      <h3>四時與四德</h3>
+      <p>成長動能：銅／金比、股／債比（標普500 ÷ 長天期公債 ETF）、非必需／必需消費比、10 年期殖利率，四者 26 週變化的十年 z 分數平均。通膨動能：原油、綜合商品、10 年期通膨預期的 26 週變化 z 分數平均。成長正、通膨負為春（元・復甦）；兩者皆正為夏（亨・過熱）；成長負、通膨正為秋（利・滯脹）；兩者皆負為冬（貞・衰退）。季節與八卦、五行的對應採後天八卦方位：震東春木、離南夏火、兌西秋金、坎北冬水。</p>
+      <h3>溫度與四象</h3>
+      <p>價格類資產：<code>價格 ÷ 40 週均線 − 1</code>；利率、利差、VIX 這類「水位」資產：<code>數值 − 40 週均線</code>，再放進自己過去 520 週（十年）裡排百分位。四象依價格在 40 週線上下（陰陽）與均線 13 週方向（盛衰）劃分。注意：對殖利率、信用利差、VIX、美元等資產，「陽」只代表數值在上升，不代表對投資人有利。</p>
+      <h3>資料來源與限制</h3>
+      <p>價格與殖利率來自 Yahoo Finance 的日資料；實質利率、殖利率曲線、通膨預期、高收益債信用利差來自 FRED（高收益債利差只有近三年）。日資料取每週最後一個交易日，做成約二十年的週序列。資金流向（如 EPFR 基金流量）屬付費資料，未收錄。</p>
+      <p class="disclaimer">本站僅為資料整理與研究用途，卦象是趨勢的符號化描述，並非占卜，亦不構成任何投資建議。</p>
     </article>
   </section>
 </main>
 
-<footer class="foot"><div class="wrap">全球資產觀察 · 資料：Yahoo Finance、FRED · <span id="footStamp"></span></div></footer>
+<footer class="foot"><div class="wrap">全球資產觀察・以易觀勢 · 資料：Yahoo Finance、FRED · <span id="footStamp"></span></div></footer>
 </body>
 </html>
