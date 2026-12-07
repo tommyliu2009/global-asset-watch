@@ -33,6 +33,7 @@ ASSETS = [
     ("^GSPC", "yahoo", "美股 標普500", "股票", "price", "risk"),
     ("^NDX", "yahoo", "美股 那斯達克100", "股票", "price", "risk"),
     ("^RUT", "yahoo", "美股 羅素2000（小型股）", "股票", "price", "risk"),
+    ("^SOX", "yahoo", "美國 費城半導體指數", "股票", "price", "risk"),
     ("^STOXX", "yahoo", "歐洲 STOXX 600", "股票", "price", "risk"),
     ("^N225", "yahoo", "日本 日經225", "股票", "price", "risk"),
     ("^TWII", "yahoo", "台灣 加權指數", "股票", "price", "risk"),
@@ -429,7 +430,7 @@ def main():
     regime = "Risk-on 風險偏好" if br >= 60 and rk > sf else "Risk-off 風險趨避" if br <= 40 and sf > rk else "Transition 過渡"
 
     # correlation (52w weekly returns) and rolling average correlation of risk assets
-    core = ["^GSPC", "^NDX", "^STOXX", "^N225", "^TWII", "000001.SS", "EEM", "TLT", "HYG",
+    core = ["^GSPC", "^NDX", "^SOX", "^STOXX", "^N225", "^TWII", "^KS11", "000001.SS", "EEM", "TLT", "HYG",
             "DX-Y.NYB", "GC=F", "CL=F", "HG=F", "BTC-USD", "^TNX", "^VIX"]
     core = [c for c in core if c in series]
     rr = {c: wa.returns_of(series, c, kind_of[c]) for c in set(core) | set(risk_ids)}
@@ -476,7 +477,17 @@ def main():
             if k in row:
                 row[k] = {kk: (rnd(vv) if isinstance(vv, float) else vv) for kk, vv in row[k].items()}
 
-    west = {"regime": regime, "breadth": br, "avg_rsi": rnd(sum(rsis) / len(rsis), 3) if rsis else None,
+    # 費半 → 台股 linkage: 52w correlation and beta of weekly returns (TWII on SOX)
+    sox_tw = None
+    if "^SOX" in rr and "^TWII" in rr:
+        pairs = [(x, y) for x, y in zip(rr["^SOX"][-52:], rr["^TWII"][-52:]) if x is not None and y is not None]
+        mx = sum(p[0] for p in pairs) / len(pairs)
+        my = sum(p[1] for p in pairs) / len(pairs)
+        vx = sum((p[0] - mx) ** 2 for p in pairs)
+        sox_tw = {"corr": rnd(wa.corr(rr["^SOX"][-52:], rr["^TWII"][-52:]), 3),
+                  "corr3y": rnd(wa.corr(rr["^SOX"][-156:], rr["^TWII"][-156:]), 3),
+                  "beta": rnd(sum((p[0] - mx) * (p[1] - my) for p in pairs) / vx, 3) if vx else None}
+    west = {"regime": regime, "sox_tw": sox_tw, "breadth": br, "avg_rsi": rnd(sum(rsis) / len(rsis), 3) if rsis else None,
             "mom_pos": rnd(100 * sum(1 for v in moms if v > 0) / len(moms), 3) if moms else None,
             "corr_ids": core, "corr": cmat, "avg_corr": avgcorr, "risk_parity": risk_parity,
             "gem": gem, "clock_ret": clock_ret, "fx_attr": fx_attr}

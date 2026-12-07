@@ -21,6 +21,7 @@
         `<b>廣度（breadth）</b>：風險資產只有 ${Math.round(ys[yi])}% 站上 200 日線（13 週前 ${Math.round(ys[yi - 13])}%）。` +
         `<b>投資時鐘</b>落在 <b>${S.en}</b>（${cyc}）。風險資產平均 RSI ${num(WS.avg_rsi, 0)}，${num(WS.mom_pos, 0)}% 的 12-1 動能仍為正——長線動能尚在、短線已轉弱。` +
         `風險資產平均相關係數 ${num(ac[ai])}（13 週前 ${num(acPrev)}），${Math.abs(ac[ai] - acPrev) < 0.03 ? '大致持平' : ac[ai] > acPrev ? '上升中，分散效果變差' : '下降中，個別資產走勢分歧'}。` +
+        (WS.sox_tw ? `<b>費半與台股</b>：近 52 週週報酬相關係數 ${num(WS.sox_tw.corr)}（3 年 ${num(WS.sox_tw.corr3y)}），beta ${num(WS.sox_tw.beta)}——費半每動 1%，台股平均跟著動約 ${num(WS.sox_tw.beta)}%；費半目前溫度 ${Math.round(M['^SOX'].temp)}、技術分數 ${Math.round(M['^SOX'].w.score)}，本卦「${IChing.info(M['^SOX'].hex).full}」。` : '') +
         `雙動能（GEM）目前選 <b>${A[g.pick].name}</b>；風險平價權重最大的是 ${rp}。Hartnett 三組訊號：${soft} 組軟著陸、${hard} 組硬著陸、${3 - soft - hard} 組未觸發。`;
       const kpi = (k, v, d, t) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div>${t != null ? `<div class="meter"><i style="left:${Math.max(0, Math.min(100, t))}%"></i></div>` : ''}</div>`;
       $('#wKpis').innerHTML =
@@ -72,8 +73,8 @@
     safe('clockRet', () => {
       const phases = ['復甦', '過熱', '滯脹', '衰退'];
       const groups = [
-        ['美國股市', ['^GSPC', '^NDX', '^RUT']], ['國際股市', ['^STOXX', '^N225', 'EEM']], ['亞洲股市', ['^TWII', '^KS11', '000001.SS', '^HSI', '^BSESN']],
-        ['景氣循環產業', ['SOXX', 'XHB', 'XRT', 'XLY']], ['防禦類股', ['XLP']], ['不動產', ['VNQ']],
+        ['美國股市', ['^GSPC', '^NDX', '^RUT']], ['半導體（費半）', ['^SOX', 'SOXX']], ['國際股市', ['^STOXX', '^N225', 'EEM']], ['亞洲股市', ['^TWII', '^KS11', '000001.SS', '^HSI', '^BSESN']],
+        ['景氣循環產業', ['XHB', 'XRT', 'XLY']], ['防禦類股', ['XLP']], ['不動產', ['VNQ']],
         ['長天期公債', ['TLT']], ['公司債', ['LQD', 'HYG']], ['美元', ['DX-Y.NYB']],
         ['黃金', ['GC=F']], ['原物料', ['CL=F', 'HG=F', 'DBC', 'DBA', 'SI=F']], ['加密資產', ['BTC-USD', 'ETH-USD']],
       ];
