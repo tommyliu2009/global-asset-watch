@@ -1,7 +1,7 @@
 # Daily maintenance for Global Asset Watch:
 #   1. pull, 2. fetch data + analytics (+ journal entry), 3. health check,
 #   4. commit & push (GitHub Pages rebuilds on push), 5. verify the live site.
-# Run by Windows Task Scheduler (task "global-asset-watch update"), Tue-Sat 07:30 Taipei,
+# Run by Windows Task Scheduler (task "global-asset-watch update"), daily 07:30 Taipei,
 # i.e. after the US close. Logs: logs\update-YYYY-MM.log, last status: logs\status.json
 $ErrorActionPreference = 'Continue'
 $repo   = Split-Path -Parent $PSScriptRoot

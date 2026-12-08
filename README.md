@@ -60,7 +60,7 @@ index.html, assets/      純前端，圖表用 ECharts（cdnjs）
 
 ## 日常維護
 
-本機 Windows 工作排程器「global-asset-watch update」每週二到週六 07:30（美股收盤後）執行 `scripts/local-update.ps1`：
+本機 Windows 工作排程器「global-asset-watch update」每天 07:30（美股收盤後；週末也跑，加密資產會更新）執行 `scripts/local-update.ps1`：
 
 1. 拉取最新程式 → 2. 抓資料、計算東西方指標、寫入觀察日誌 `data/journal.json` → 3. 健康檢查（資產數、資料是否過期、抓取失敗清單）→ 4. commit 並 push → 5. 確認線上網站有回應
 
