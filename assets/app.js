@@ -58,7 +58,8 @@
     $('#stamp').textContent = '資料更新：' + d.updated + '（台北時間）';
     $('#footStamp').textContent = '最後更新 ' + d.updated + '（台北時間）';
     const steps = { renderHero, renderClock, renderSeasons, table: () => renderTable('group'), renderGua, renderHeat, renderBalance, renderXiaoxi, renderPhaseBoard, renderSignals, detail: () => showDetail('^GSPC', false),
-      west: () => window.renderWest && window.renderWest({ D, A, W, mk, $, C, SEASON, tColor, fmtNum, fmtChg, lastIdx, firstIdx, smooth, showDetail, GROUP_ORDER }) };
+      west: () => window.renderWest && window.renderWest({ D, A, W, mk, $, C, SEASON, tColor, fmtNum, fmtChg, lastIdx, firstIdx, smooth, showDetail, GROUP_ORDER }),
+      alloc: () => window.renderAlloc && window.renderAlloc({ D, W, mk, $, C, tColor }) };
     Object.entries(steps).forEach(([k, f]) => { try { f(); } catch (e) { console.error(k, e); } });
   }).catch((e) => { $('#narrative').textContent = '資料載入失敗：' + e; });
 

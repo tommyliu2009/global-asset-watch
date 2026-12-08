@@ -37,6 +37,7 @@ try {
   if ($d.assets.Count -lt 35) { $status.problems += "only $($d.assets.Count) assets" }
   if ($age -gt 5) { $status.problems += "S&P 500 data is $([math]::Round($age)) days old" }
   if (@($d.failed).Count -gt 0) { $status.problems += "failed: $($d.failed -join ', ')" }
+  if (-not $d.alloc) { $status.problems += 'alloc block missing (一億美元配置)' }
 } catch { $status.problems += "watch.json unreadable: $_" }
 
 & $git add data

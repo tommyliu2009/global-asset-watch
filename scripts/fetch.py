@@ -17,6 +17,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portfolio as pf  # noqa: E402
 import western as wa  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,21 +96,30 @@ def get(url, params=None, tries=4):
     raise RuntimeError(f"failed: {url}")
 
 
-def fetch_yahoo(sym):
+def fetch_yahoo(sym, adjusted=False):
+    """Daily closes. adjusted=True returns (rows, used_adjclose): dividend-adjusted closes
+    (total return) when Yahoo provides them, else plain closes."""
     p2 = int(time.time())
     p1 = p2 - YEARS * 366 * 86400
-    r = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
-            {"period1": p1, "period2": p2, "interval": "1d"})
+    params = {"period1": p1, "period2": p2, "interval": "1d"}
+    if adjusted:
+        params["events"] = "div,splits"
+    r = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params)
     res = r.json()["chart"]["result"][0]
     ts = res.get("timestamp") or []
     gmt = res["meta"].get("gmtoffset", 0)
     close = res["indicators"]["quote"][0]["close"]
+    used_adj = False
+    if adjusted:
+        adj = (res["indicators"].get("adjclose") or [{}])[0].get("adjclose")
+        if adj and len(adj) == len(close) and sum(a is not None for a in adj) >= 0.9 * sum(c is not None for c in close):
+            close, used_adj = adj, True
     out = []
     for t, c in zip(ts, close):
         if c is None or not math.isfinite(c):
             continue
         out.append((datetime.fromtimestamp(t + gmt, timezone.utc).date(), float(c)))
-    return out
+    return (out, used_adj) if adjusted else out
 
 
 def fetch_fred(sid):
@@ -492,6 +502,20 @@ def main():
             "corr_ids": core, "corr": cmat, "avg_corr": avgcorr, "risk_parity": risk_parity,
             "gem": gem, "clock_ret": clock_ret, "fx_attr": fx_attr}
 
+    # ================= 一億美元配置（示範組合的長期淨值） =================
+    main_failed = len(failed)
+    alloc = None
+    try:
+        def fetch_tr(sym):
+            rows, adj = fetch_yahoo(sym, adjusted=True)
+            time.sleep(0.3)
+            return rows, adj
+        alloc, af = pf.build(grid, series, fetch_tr, weekly, log=lambda m: print(m, file=sys.stderr if "!" in m else sys.stdout))
+        failed += af
+    except Exception as e:  # never let the allocation block break the daily update
+        print(f"  ! alloc: {e}", file=sys.stderr)
+        failed.append("alloc")
+
     data = {
         "updated": datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"),
         "weeks": [w.isoformat() for w in grid],
@@ -507,11 +531,13 @@ def main():
         "signals": signals,
         "west": west,
     }
+    if alloc:
+        data["alloc"] = alloc
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write_journal(data)
     print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB), {len(meta)} assets, failed={failed}")
-    return 1 if len(failed) > len(ASSETS) // 4 else 0
+    return 1 if main_failed > len(ASSETS) // 4 else 0
 
 
 def write_journal(d):
@@ -531,6 +557,9 @@ def write_journal(d):
              "signals": [s["status"] for s in d["signals"]],
              "hot": sorted(((m["temp"], k) for k, m in d["metrics"].items() if m["temp"] is not None), reverse=True)[:3],
              "cold": sorted((m["temp"], k) for k, m in d["metrics"].items() if m["temp"] is not None)[:3]}
+    obs = (d.get("alloc") or {}).get("obs_nav")
+    if obs:  # 一億美元配置：觀察起點以來各組合淨值（美元）
+        entry["alloc"] = obs
     log = [e for e in log if e["date"] != last] + [entry]
     log.sort(key=lambda e: e["date"])
     path.write_text(json.dumps(log[-400:], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

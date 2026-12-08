@@ -10,6 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" defer></script>
 <script src="assets/iching.js" defer></script>
 <script src="assets/west.js" defer></script>
+<script src="assets/alloc.js" defer></script>
 <script src="assets/app.js" defer></script>
 </head>
 <body class="mode-both">
@@ -24,6 +25,7 @@
       <a href="#temps">溫度／風險</a>
       <a href="#heat">盛衰圖</a>
       <a href="#balance">消息／廣度</a>
+      <a href="#portfolio">一億配置</a>
       <a href="#alloc" class="w">配置</a>
       <a href="#fx" class="w">匯率歸因</a>
       <a href="#signals">轉折</a>
@@ -226,6 +228,72 @@
     </article>
   </section>
 
+  <!-- ============ 一億美元配置 ============ -->
+  <section id="portfolio">
+    <div class="sec-head">
+      <h2>一億美元配置：長期淨值觀察</h2>
+      <p class="sub">假設手上有 1 億美元，照不同比例分散到美股、台股、美債、黃金、比特幣、不動產等資產，之後定期把比例調回原設定（再平衡），長期觀察淨值怎麼走、跌得多深、每年表現如何。淨值用含配息的還原價計算，台股以新台幣計價換算成美元；未計交易成本、稅與匯兌費用。僅示範配置方法，不是投資建議。</p>
+    </div>
+    <div class="pf-controls">
+      <span class="pf-lab">起算</span>
+      <div class="seg small" id="pfStart" role="group" aria-label="起算點">
+        <button data-v="2008">2008 年初</button><button data-v="2015" class="on">2015 年初</button><button data-v="2020">2020 年初</button><button data-v="3y">近 3 年</button><button data-v="ytd">今年</button><button data-v="obs">觀察起點</button>
+      </div>
+      <span class="pf-lab">再平衡</span>
+      <div class="seg small" id="pfRebal" role="group" aria-label="再平衡頻率">
+        <button data-v="annual" class="on">每年</button><button data-v="quarter">每季</button><button data-v="none">不再平衡</button>
+      </div>
+    </div>
+    <article class="card">
+      <div class="detail-head">
+        <h3>淨值走勢（億美元）</h3>
+        <div class="seg small" id="pfScale" role="group" aria-label="刻度"><button data-v="linear" class="on">一般刻度</button><button data-v="log">對數刻度</button></div>
+      </div>
+      <p class="note" id="pfNavNote">載入中…</p>
+      <div class="chart tall" id="chartPfNav"></div>
+    </article>
+    <article class="card flush">
+      <div class="table-wrap"><table id="pfTable" class="compact pf-table"></table></div>
+      <p class="note pf-foot" id="pfTableNote"></p>
+    </article>
+    <div class="grid-2 pf-grid pf-hold" id="pfHoldCard">
+      <article class="card">
+        <div class="detail-head"><h3>持有明細：每項資產賺賠多少</h3><select id="pfHoldPick" aria-label="選擇組合"></select></div>
+        <p class="note" id="pfHoldNote"></p>
+        <div class="chart" id="chartPfPnl"></div>
+      </article>
+      <article class="card flush">
+        <div class="table-wrap"><table id="pfHoldTable" class="compact"></table></div>
+        <p class="note pf-foot">滑鼠移到資產名稱可看用的是哪一檔 ETF。損益以美元計，紅賺藍賠；「貢獻」是該資產賺賠占期初 1 億的百分點，加總等於組合累積報酬。</p>
+      </article>
+    </div>
+    <article class="card">
+      <h3>回撤：從前高跌了多少</h3>
+      <p class="note">每週淨值相對於起算以來最高點的跌幅；越深代表越難熬、回本越久</p>
+      <div class="chart" id="chartPfDD"></div>
+    </article>
+    <article class="card flush">
+      <div class="pf-log-head"><h3>每年報酬</h3><p class="note">前一年最後一週收盤到當年最後一週收盤。＊為不滿一年（起算當年或今年至今），不列入最好／最差。</p></div>
+      <div class="table-wrap pf-years"><table id="pfYears" class="compact"></table></div>
+    </article>
+    <article class="card" id="pfCustomCard">
+      <h3>自訂組合：用你自己的比例試算</h3>
+      <p class="note">填各項資產的比例（合計 100%）後按「套用」，就會以虛線加進上面的走勢、績效、明細與年度報酬一起比較。設定只存在這台瀏覽器。</p>
+      <div class="pf-inputs" id="pfInputs"></div>
+      <div class="pf-actions">
+        <span id="pfSum"></span>
+        <button class="btn pri" id="pfApply">套用</button>
+        <button class="btn" id="pfFromBal">以平衡型為範本</button>
+        <button class="btn" id="pfClear">清空</button>
+        <button class="btn" id="pfRemove" hidden>移除自訂組合</button>
+      </div>
+    </article>
+    <article class="card flush">
+      <div class="pf-log-head"><h3>觀察紀錄：每日淨值</h3><p class="note" id="pfLogNote"></p></div>
+      <div class="table-wrap tall-scroll"><table id="pfLog" class="compact"></table></div>
+    </article>
+  </section>
+
   <!-- ============ 配置（西） ============ -->
   <section id="alloc" class="w">
     <div class="sec-head">
@@ -313,6 +381,7 @@
         <ul class="src">
           <li><b>風險報酬</b>：CAGR、波動、Sharpe、Sortino、最大回撤、Calmar —— <a href="https://github.com/ranaroussi/quantstats">quantstats</a>（約 8k★）、<a href="https://github.com/quantopian/pyfolio">pyfolio</a>（約 6.4k★）、<a href="https://github.com/quantopian/empyrical">empyrical</a></li>
           <li><b>技術指標</b>：RSI（Wilder）、MACD、布林 %B —— <a href="https://github.com/TA-Lib/ta-lib-python">TA-Lib</a>（約 12.5k★）、<a href="https://github.com/bukosabino/ta">ta</a>（約 5.3k★）</li>
+          <li><b>一億美元配置</b>：固定比例組合、依日曆定期再平衡（calendar rebalancing）、以還原價（含配息）計算淨值，損益按每週持有單位逐項歸因；年化報酬、波動、Sharpe、最大回撤口徑同上方 quantstats</li>
           <li><b>配置</b>：風險平價（反波動度）、相關係數矩陣 —— <a href="https://github.com/PyPortfolio/PyPortfolioOpt">PyPortfolioOpt</a>（約 6.2k★）、<a href="https://github.com/dcajasn/Riskfolio-Lib">Riskfolio-Lib</a>（約 4.6k★）</li>
           <li><b>動能</b>：12-1 橫斷面動能（Jegadeesh &amp; Titman）、Global Equities Momentum（Antonacci）</li>
           <li><b>景氣階段</b>：Merrill Lynch Investment Clock（2004），以下一週報酬回測各階段表現</li>
@@ -322,7 +391,7 @@
         <h3>技術分數</h3>
         <p>RSI、%B（截在 0–1）× 100、MACD 柱是否為正、價格是否在 40 週線上、12-1 動能是否為正，五項（各 0–100）平均。東方分數＝陽爻數 ÷ 6 × 100。</p>
         <h3>資料與限制</h3>
-        <p>價格與殖利率：Yahoo Finance 日資料；實質利率、殖利率曲線、通膨預期、高收益債利差：FRED（利差只有近三年）。取每週最後交易日，做成約二十年週序列。資金流向（EPFR）屬付費資料，未收錄。回測未計交易成本與稅。</p>
+        <p>價格與殖利率：Yahoo Finance 日資料；一億美元配置用 ETF 的還原收盤價（含配息），台股 0050 以美元／新台幣匯率換算成美元，現金以 3 個月國庫券殖利率逐週計息；實質利率、殖利率曲線、通膨預期、高收益債利差：FRED（利差只有近三年）。取每週最後交易日，做成約二十年週序列。資金流向（EPFR）屬付費資料，未收錄。回測未計交易成本與稅。</p>
       </article>
     </div>
     <p class="disclaimer">本站僅為資料整理與研究用途；卦象是趨勢的符號化描述而非占卜，量化指標描述的是過去，皆不構成任何投資建議。</p>
