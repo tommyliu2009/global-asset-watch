@@ -82,3 +82,6 @@ python -m http.server 8768
 ## 免責聲明
 
 本站只做資料整理與研究用途，**不構成任何投資建議**。資金流向（如 EPFR）屬付費資料，未收錄。
+
+## 更新排程（2026-12-11 起）
+每日更新改由 Grok Bot 的雲端盒子執行（`box_update.sh`，邏輯在盒子的 `/workspace/moneyflow-sites/update_site.sh`），Windows 工作排程請停用。
