@@ -201,9 +201,10 @@ body.mode-both .duo, .duo.always { grid-template-columns: 1fr 1fr; }
 .seg.small button { padding: 3px 9px; font-size: 12px; }
 #techSort { float: right; margin: 10px 14px 0 0; }
 .hero-duo { padding-top: 14px; }
-.hero-duo h1 { font-size: 24px; line-height: 1.35; margin: 0 0 6px; font-family: "Noto Serif TC", "PMingLiU", serif; }
-.hero-duo h1 span { color: var(--yang); }
-.west-hero h1 span { color: var(--yin); }
+.page-h1 { font-size: 18px; line-height: 1.35; margin: 10px 0 2px; font-family: "Noto Serif TC", "PMingLiU", serif; color: var(--ink); font-weight: 700; }
+.hero-duo h1, .hero-duo h2#heroTitle, .hero-duo h2#wTitle { font-size: 24px; line-height: 1.35; margin: 0 0 6px; font-family: "Noto Serif TC", "PMingLiU", serif; }
+.hero-duo h1 span, .hero-duo h2#heroTitle span { color: var(--yang); }
+.west-hero h1 span, .west-hero h2#wTitle span { color: var(--yin); }
 .hero-duo .lead { font-size: 14.5px; margin-bottom: 14px; }
 .hero-duo .hero-kpis { grid-template-columns: 1fr 1fr; }
 .hero-duo .kpi .v { font-size: 22px; }
