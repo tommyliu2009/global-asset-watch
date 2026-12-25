@@ -1,22 +1,31 @@
-# 全球資產觀察
+# 全球資產觀察（Global Asset Watch）
 
 > 同一份全球資產資料，用兩套語言解讀：東方以易經的爻、卦、消息與四德觀勢；西方以風險報酬、技術指標、投資時鐘、風險平價與差異分解量化。
 
-網址：https://a.moneyflow.tw/
+- 網址：https://a.moneyflow.tw/
+- 資料更新：每日自動更新（資料來源：Yahoo Finance、FRED）
+- 原始資料（JSON）：https://a.moneyflow.tw/data/watch.json 、https://a.moneyflow.tw/data/journal.json
 
-## 主要區塊（單頁）
-- 總覽
-- 東西對照
-- 四時／投資時鐘
-- 個別資產
-- 溫度與風險
-- 盛衰圖
-- 消息與廣度
-- 一億配置
-- 資產配置
-- 匯率歸因
-- 轉折訊號
-- 日誌
-- 方法說明
+## 主要區塊（單頁錨點）
+- [東西對照](https://a.moneyflow.tw/#bridge)：同一資產之東方卦象與西方指標一致度散佈圖、判讀分歧最大的資產
+- [四時／美林投資時鐘](https://a.moneyflow.tw/#clock)：經濟元亨利貞與 Investment Clock 近一年軌跡、二十年輪替與各階段資產表現回測
+- [個別資產](https://a.moneyflow.tw/#assets)：每項資產的本卦與技術指標評分卡（Technical Scorecard）
+- [溫度與風險報酬](https://a.moneyflow.tw/#temps)：盛衰刻度、風險與報酬分佈、資產明細
+- [盛衰圖／溫度熱力圖](https://a.moneyflow.tw/#heat)：跨資產歷史溫度熱力圖（Heatmap）
+- [消息與市場廣度](https://a.moneyflow.tw/#balance)：陰陽消長、站上 200 日線比例、Risk-on vs Risk-off 溫度、52 週跨資產相關係數與 26 週滾動相關係數
+- [一億美元配置](https://a.moneyflow.tw/#portfolio)：長期淨值走勢、持有明細、回撤、每年報酬、自訂組合比例試算與每日觀察紀錄
+- [資產配置](https://a.moneyflow.tw/#alloc)：風險平價權重（反波動度）與雙動能訊號（GEM）
+- [匯率歸因](https://a.moneyflow.tw/#fx)：美元投資人報酬分解瀑布圖與各市場分解說明
+- [轉折訊號](https://a.moneyflow.tw/#signals)：泰否之機／Hartnett 軟著陸驗證三組轉折訊號
+- [觀察日誌](https://a.moneyflow.tw/#journal)：每日觀察日誌
+- [方法與資料](https://a.moneyflow.tw/#methods)：易經六爻、總卦動爻、溫度四象、技術分數、開源工具與資料限制說明
 
-維護：仁禾資訊管理
+## 姊妹站（政府金流網系列）
+- [政府金流網](https://moneyflow.tw/)
+- [台股資金脈動](https://stock.moneyflow.tw/)
+- [台灣不動產市場觀察](https://real-estate.moneyflow.tw/)
+
+## 維護與聯絡
+- 維護單位：仁禾資訊管理
+- Email：tommyliu2009@gmail.com
+- Line 帳號：tommyliu2009
